@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123a2c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Factura Fácil</title>
+<style>
+  :root{
+    --bg:#f4f2ec; --card:#ffffff; --ink:#1b1f1d; --muted:#6b726e; --line:#e4e1d8;
+    --brand:#123a2c; --brand-2:#1f5a44; --accent:#e9b949;
+    --ok:#1d7a4f; --ok-bg:#e3f3ea; --info:#2456a6; --info-bg:#e6eefb;
+    --warn:#9a6400; --warn-bg:#fdf1d6; --bad:#b3261e; --bad-bg:#fbe6e4; --idle-bg:#efede7;
+    --r:14px; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  [hidden]{display:none!important}
+  button,input,select{font:inherit;color:inherit}
+  .wrap{max-width:640px;margin:0 auto;padding:0 16px 120px}
+  .center{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px}
+  header.top{background:var(--brand);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 0}
+  header.top .row{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;font-size:19px}
+  .logo .mark{width:32px;height:32px;border-radius:9px;background:var(--accent);color:var(--brand);display:grid;place-items:center;font-weight:800;font-size:15px}
+  .who{display:flex;align-items:center;gap:8px;font-size:13px;opacity:.9}
+  .who img{width:28px;height:28px;border-radius:50%}
+  .linkbtn{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:4px;font-size:13px}
+  nav.tabs{max-width:640px;margin:12px auto 0;display:flex;gap:4px}
+  nav.tabs button{flex:1;background:transparent;border:0;color:#cfe0d8;padding:10px 4px 12px;cursor:pointer;font-weight:600;border-bottom:3px solid transparent}
+  nav.tabs button.on{color:#fff;border-bottom-color:var(--accent)}
+  h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 2px 10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px}
+  .stack>*+*{margin-top:10px}
+  .notice{border-radius:12px;padding:12px 14px;font-size:14px;margin-top:14px}
+  .notice.warn{background:var(--warn-bg);color:#5c3d00}
+  .notice.bad{background:var(--bad-bg);color:#6d1712}
+  .notice button{margin-top:8px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+  .stat b{display:block;font-size:22px;letter-spacing:-.02em}
+  .stat span{font-size:13px;color:var(--muted)}
+  .ticket{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
+  .ticket+.ticket{margin-top:10px}
+  .t-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .t-store{font-weight:700}
+  .t-meta{font-size:13px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+  .t-total{font-weight:700;font-size:18px;white-space:nowrap}
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:10px}
+  .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+  .b-idle{background:var(--idle-bg);color:#555}
+  .b-info{background:var(--info-bg);color:var(--info)}
+  .b-ok{background:var(--ok-bg);color:var(--ok)}
+  .b-warn{background:var(--warn-bg);color:var(--warn)}
+  .b-bad{background:var(--bad-bg);color:var(--bad)}
+  .b-info::before{animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{opacity:.25}}
+  .t-msg{font-size:13px;color:var(--muted);margin-top:6px;white-space:pre-wrap;word-break:break-word}
+  .t-hint{font-size:12.5px;margin-top:6px;color:var(--warn)}
+  .t-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .btn{border:0;border-radius:11px;padding:11px 16px;font-weight:650;cursor:pointer;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.sm{padding:8px 12px;font-size:14px;border-radius:9px}
+  .btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--line)}
+  .btn.danger{background:transparent;color:var(--bad);border:1.5px solid var(--line)}
+  .btn.accent{background:var(--accent);color:var(--brand)}
+  .btn.block{width:100%}
+  .empty{text-align:center;color:var(--muted);padding:36px 16px}
+  .empty .big{font-size:40px}
+  label.f{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+  .in{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;outline:none}
+  .in:focus{border-color:var(--brand-2)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .help{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:5;border:0;border-radius:18px;background:var(--accent);color:var(--brand);font-weight:800;padding:16px 20px;box-shadow:0 8px 24px rgba(18,58,44,.3);cursor:pointer;font-size:16px;display:flex;align-items:center;gap:8px}
+  dialog{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 20px));max-height:calc(100vh - 20px);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+  dialog::backdrop{background:rgba(10,20,15,.5)}
+  .dlg-h{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}
+  .dlg-h b{font-size:17px}
+  .dlg-b{padding:16px 18px}
+  .x{background:none;border:0;font-size:24px;line-height:1;cursor:pointer;color:var(--muted)}
+  .drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;cursor:pointer;display:block;background:#faf9f6}
+  .drop .big{font-size:34px}
+  .preview{display:flex;gap:12px;align-items:center;margin-top:12px}
+  .preview img{width:72px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+  .spin{width:18px;height:18px;border:2.5px solid rgba(0,0,0,.15);border-top-color:var(--brand);border-radius:50%;animation:sp .8s linear infinite;display:inline-block;vertical-align:middle}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#1b1f1d;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:calc(100vw - 32px)}
+  #toast.on{opacity:1;transform:translateX(-50%)}
+  .login-card{max-width:360px}
+  .login-card .mark{width:64px;height:64px;border-radius:18px;background:var(--accent);color:var(--brand);display:grid;place-items:center;font-weight:800;font-size:28px;margin:0 auto 16px}
+  .login-card h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}
+  .login-card p{color:var(--muted);margin:0 0 22px}
+  code{background:#efede7;padding:1px 5px;border-radius:5px;font-size:.9em}
+</style>
+</head>
+<body>
+
+<section id="vLoading" class="center"><div><span class="spin"></span></div></section>
+
+<section id="vSetup" class="center" hidden>
+  <div class="card login-card">
+    <div class="mark">F</div>
+    <h1>Falta configurar</h1>
+    <p>Pega la configuración de tu proyecto de Firebase en <code>FIREBASE_CONFIG</code>, al inicio del script de este archivo.</p>
+  </div>
+</section>
+
+<section id="vLogin" class="center" hidden>
+  <div class="login-card">
+    <div class="mark">F</div>
+    <h1>Factura Fácil</h1>
+    <p>Tómale foto al ticket y el robot factura por ti.</p>
+    <button class="btn block" id="btnLogin">Entrar con Google</button>
+  </div>
+</section>
+
+<section id="vMain" hidden>
+  <header class="top">
+    <div class="row">
+      <div class="logo"><div class="mark">F</div>Factura Fácil</div>
+      <div class="who"><img id="avatar" alt="" referrerpolicy="no-referrer" hidden><button class="linkbtn" id="btnLogout">Salir</button></div>
+    </div>
+    <nav class="tabs">
+      <button data-tab="tickets" class="on">Tickets</button>
+      <button data-tab="perfil">Mis datos</button>
+      <button data-tab="ajustes">Ajustes</button>
+    </nav>
+  </header>
+
+  <div class="wrap">
+    <!-- TICKETS -->
+    <div id="tab-tickets">
+      <div id="setupNotices"></div>
+      <div class="stats">
+        <div class="stat"><b id="stPend">0</b><span>Por facturar</span></div>
+        <div class="stat"><b id="stMes">$0</b><span>Facturado este mes</span></div>
+      </div>
+      <h2>Tus tickets</h2>
+      <div id="list"></div>
+    </div>
+
+    <!-- PERFIL -->
+    <div id="tab-perfil" hidden>
+      <h2>Datos fiscales</h2>
+      <form id="fPerfil" class="card stack" novalidate>
+        <p class="help" style="margin:0">Tienen que coincidir con tu Constancia de Situación Fiscal. El robot los captura en cada factura.</p>
+        <div><label class="f" for="p_rfc">RFC *</label><input class="in" id="p_rfc" maxlength="13" autocapitalize="characters" autocomplete="off" required></div>
+        <div><label class="f" for="p_razonSocial">Nombre / Razón social *</label><input class="in" id="p_razonSocial" autocapitalize="characters" required><div class="help">Tal cual viene en la constancia, sin régimen de capital (sin "SA DE CV").</div></div>
+        <div class="grid2">
+          <div><label class="f" for="p_calle">Calle</label><input class="in" id="p_calle"></div>
+          <div class="grid2" style="gap:8px">
+            <div><label class="f" for="p_numExt">Núm. ext.</label><input class="in" id="p_numExt"></div>
+            <div><label class="f" for="p_numInt">Núm. int.</label><input class="in" id="p_numInt"></div>
+          </div>
+        </div>
+        <div class="grid2">
+          <div><label class="f" for="p_colonia">Colonia</label><input class="in" id="p_colonia"></div>
+          <div><label class="f" for="p_cp">Código postal fiscal *</label><input class="in" id="p_cp" inputmode="numeric" maxlength="5" required></div>
+        </div>
+        <div><label class="f" for="p_email">Correo para recibir facturas *</label><input class="in" id="p_email" type="email" required></div>
+        <div><label class="f" for="p_regimen">Régimen fiscal *</label><select class="in" id="p_regimen" required></select></div>
+        <div><label class="f" for="p_usoCfdi">Uso de CFDI *</label><select class="in" id="p_usoCfdi" required></select></div>
+        <button class="btn block" type="submit">Guardar datos fiscales</button>
+      </form>
+    </div>
+
+    <!-- AJUSTES -->
+    <div id="tab-ajustes" hidden>
+      <h2>Lector de tickets (Gemini)</h2>
+      <form id="fConfig" class="card stack" novalidate>
+        <div><label class="f" for="c_geminiKey">API key de Gemini</label><input class="in" id="c_geminiKey" type="password" autocomplete="off"><div class="help">Gratis en aistudio.google.com → Get API key.</div></div>
+        <div><label class="f" for="c_model">Modelo</label><input class="in" id="c_model" autocomplete="off"></div>
+        <button class="btn ghost sm" type="button" id="btnTestGemini">Probar Gemini</button>
+
+        <h2 style="margin-top:22px">Robot (GitHub Actions)</h2>
+        <div><label class="f" for="c_repo">Repositorio del robot</label><input class="in" id="c_repo" placeholder="usuario/factura-robot" autocomplete="off"></div>
+        <div><label class="f" for="c_token">Token de GitHub</label><input class="in" id="c_token" type="password" autocomplete="off"><div class="help">Token fine-grained, solo para el repo del robot, con permiso <b>Actions: Read and write</b>.</div></div>
+        <div><label class="f" for="c_branch">Rama</label><input class="in" id="c_branch" autocomplete="off"></div>
+        <button class="btn ghost sm" type="button" id="btnTestGh">Probar conexión con GitHub</button>
+        <button class="btn block" type="submit">Guardar ajustes</button>
+        <p class="help" style="margin:0">Estos datos se guardan en tu cuenta y solo tú puedes leerlos.</p>
+      </form>
+    </div>
+  </div>
+
+  <button class="fab" id="btnNew"><span style="font-size:20px">＋</span> Ticket</button>
+</section>
+
+<dialog id="dlgTicket">
+  <div class="dlg-h"><b id="dlgTitle">Nuevo ticket</b><button class="x" id="dlgClose" aria-label="Cerrar">×</button></div>
+  <div class="dlg-b stack">
+    <label class="drop" id="drop">
+      <div class="big">📷</div>
+      <b>Tomar foto del ticket</b>
+      <div class="help">La IA lee el TC, TR, fecha y total.</div>
+      <input type="file" id="fileTicket" accept="image/*" capture="environment" hidden>
+    </label>
+    <div class="preview" id="preview" hidden><img id="previewImg" alt="Ticket"><div id="previewMsg" class="help"></div></div>
+
+    <form id="fTicket" class="stack" novalidate>
+      <div><label class="f" for="t_tienda">Tienda</label><select class="in" id="t_tienda"></select></div>
+      <div><label class="f" for="t_tc">TC # (número de ticket)</label><input class="in" id="t_tc" inputmode="numeric" autocomplete="off"><div class="help">El número largo arriba del código de barras.</div></div>
+      <div class="grid2">
+        <div><label class="f" for="t_tr">TR # (transacción)</label><input class="in" id="t_tr" inputmode="numeric" autocomplete="off"></div>
+        <div><label class="f" for="t_total">Total</label><input class="in" id="t_total" inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <div class="grid2">
+        <div><label class="f" for="t_fecha">Fecha</label><input class="in" id="t_fecha" type="date"></div>
+        <div><label class="f" for="t_formaPago">Forma de pago</label><select class="in" id="t_formaPago"></select></div>
+      </div>
+      <div class="grid2" style="margin-top:16px">
+        <button class="btn ghost" type="submit" value="guardar">Guardar</button>
+        <button class="btn" type="submit" value="facturar" id="btnSaveFact">Guardar y facturar</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, getDocs, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+/* ======= PEGA AQUÍ LA CONFIGURACIÓN DE TU PROYECTO DE FIREBASE ======= */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyD7qdxsYPhqNVOAPj01oRhrHPcEwLSB2jU",
+  authDomain: "factura-facil-3913e.firebaseapp.com",
+  projectId: "factura-facil-3913e",
+  storageBucket: "factura-facil-3913e.firebasestorage.app",
+  messagingSenderId: "921694954146",
+  appId: "1:921694954146:web:dd2e9f8a3834a07aceedfb"
+};
+/* ===================================================================== */
+
+const REGIMENES = [
+  "Regimen Simplificado de Confianza",
+  "Personas Fisicas con Actividades Empresariales y Profesionales",
+  "Sueldos y Salarios e Ingresos Asimilados a Salarios",
+  "Arrendamiento",
+  "Regimen de Enajenacion o Adquisicion de Bienes",
+  "Demas ingresos",
+  "Residentes en el Extranjero sin Establecimiento Permanente en Mexico",
+  "Ingresos por Dividendos (socios y accionistas)",
+  "Ingresos por intereses",
+  "Regimen de los ingresos por obtencion de premios",
+  "Sin obligaciones fiscales",
+  "Incorporacion Fiscal",
+  "Regimen de las Actividades Empresariales con ingresos a traves de Plataformas Tecnologicas"
+];
+const USOS = [
+  ["G01","G01 · Adquisición de mercancías"],["G03","G03 · Gastos en general"],["G02","G02 · Devoluciones, descuentos o bonificaciones"],
+  ["I01","I01 · Construcciones"],["I02","I02 · Mobiliario y equipo de oficina"],["I03","I03 · Equipo de transporte"],
+  ["I04","I04 · Equipo de cómputo y accesorios"],["I05","I05 · Dados, troqueles, moldes y herramental"],["I06","I06 · Comunicaciones telefónicas"],
+  ["I07","I07 · Comunicaciones satelitales"],["I08","I08 · Otra maquinaria y equipo"],["S01","S01 · Sin efectos fiscales"]
+];
+const TIENDAS = ["Walmart","Sam's Club","Bodega Aurrera","Walmart Express / Superama","Otra"];
+const FORMAS = [["tarjeta_debito","Tarjeta de débito"],["tarjeta_credito","Tarjeta de crédito"],["efectivo","Efectivo"],["monedero","Monedero electrónico"],["transferencia","Transferencia"],["vales","Vales"],["otro","Otra"]];
+const STATUS = {
+  pendiente:   ["Pendiente","b-idle"],
+  en_cola:     ["Enviando al robot…","b-info"],
+  en_proceso:  ["Facturando…","b-info"],
+  facturado:   ["Facturado","b-ok"],
+  ya_facturado:["Ya estaba facturado","b-ok"],
+  rechazado:   ["Rechazado por el portal","b-bad"],
+  error:       ["Error","b-bad"],
+  revisar:     ["Revisar","b-warn"]
+};
+const FACTURABLE = new Set(["pendiente","rechazado","error","revisar"]);
+const DEFAULT_MODEL = "gemini-flash-latest";
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const money = (n) => Number(n || 0).toLocaleString("es-MX", { style: "currency", currency: "MXN" });
+const show = (id) => ["vLoading","vSetup","vLogin","vMain"].forEach((v) => { $("#" + v).hidden = v !== id; });
+let toastT;
+function toast(msg, ms = 3200) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), ms); }
+const fill = (sel, items) => { $(sel).innerHTML = items.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join(""); };
+
+fill("#p_regimen", [["", "Selecciona…"], ...REGIMENES.map((r) => [r, r])]);
+fill("#p_usoCfdi", USOS);
+fill("#t_tienda", TIENDAS.map((t) => [t, t]));
+fill("#t_formaPago", FORMAS);
+
+if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.projectId) {
+  show("vSetup");
+} else {
+  init();
+}
+
+function init() {
+  const app = initializeApp(FIREBASE_CONFIG);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  let user = null, perfil = {}, config = {}, tickets = [], unsub = null;
+
+  const userDoc = () => doc(db, "users", user.uid);
+  const configDoc = () => doc(db, "users", user.uid, "private", "config");
+  const ticketsCol = () => collection(db, "users", user.uid, "tickets");
+
+  /* ---------- Auth ---------- */
+  $("#btnLogin").onclick = async () => {
+    const provider = new GoogleAuthProvider();
+    try { await signInWithPopup(auth, provider); }
+    catch (e) {
+      if (["auth/popup-blocked","auth/operation-not-supported-in-this-environment"].includes(e.code)) await signInWithRedirect(auth, provider);
+      else if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") toast("No se pudo entrar: " + (e.message || e.code));
+    }
+  };
+  $("#btnLogout").onclick = () => signOut(auth);
+
+  onAuthStateChanged(auth, async (u) => {
+    if (unsub) { unsub(); unsub = null; }
+    user = u;
+    if (!u) { show("vLogin"); return; }
+    show("vLoading");
+    try {
+      const [uSnap, cSnap] = await Promise.all([getDoc(userDoc()), getDoc(configDoc())]);
+      perfil = uSnap.data()?.perfil || {};
+      config = cSnap.data() || {};
+    } catch (e) { toast("Error leyendo tus datos: " + e.message, 6000); }
+    if (u.photoURL) { $("#avatar").src = u.photoURL; $("#avatar").hidden = false; }
+    loadPerfilForm(); loadConfigForm();
+    unsub = onSnapshot(query(ticketsCol(), orderBy("createdAt", "desc")), (snap) => {
+      tickets = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      render();
+    }, (e) => toast("Error de base de datos: " + e.message, 6000));
+    show("vMain");
+    if (!perfilCompleto()) setTab("perfil");
+  });
+
+  /* ---------- Tabs ---------- */
+  function setTab(name) {
+    document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
+    ["tickets","perfil","ajustes"].forEach((t) => { $("#tab-" + t).hidden = t !== name; });
+    $("#btnNew").hidden = name !== "tickets";
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll("nav.tabs button").forEach((b) => { b.onclick = () => setTab(b.dataset.tab); });
+
+  /* ---------- Perfil ---------- */
+  const PF = ["rfc","razonSocial","calle","numExt","numInt","colonia","cp","email","regimen","usoCfdi"];
+  function loadPerfilForm() {
+    PF.forEach((k) => { $("#p_" + k).value = perfil[k] ?? ""; });
+    if (!perfil.usoCfdi) $("#p_usoCfdi").value = "G01";
+    if (!perfil.email && user?.email) $("#p_email").value = user.email;
+  }
+  const perfilCompleto = () => ["rfc","razonSocial","cp","email","regimen","usoCfdi"].every((k) => String(perfil[k] ?? "").trim());
+  const up = (s) => String(s ?? "").normalize("NFC").toUpperCase().replace(/\s+/g, " ").trim();
+
+  $("#fPerfil").onsubmit = async (ev) => {
+    ev.preventDefault();
+    const p = {};
+    PF.forEach((k) => { p[k] = $("#p_" + k).value.trim(); });
+    ["rfc","razonSocial","calle","numExt","numInt","colonia"].forEach((k) => { p[k] = up(p[k]); });
+    p.email = p.email.toLowerCase();
+    if (!/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/.test(p.rfc)) return toast("RFC inválido: deben ser 12 (empresa) o 13 (persona) caracteres.");
+    if (!p.razonSocial) return toast("Falta tu nombre o razón social.");
+    if (!/^\d{5}$/.test(p.cp)) return toast("El código postal debe tener 5 dígitos.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)) return toast("Correo inválido.");
+    if (!p.regimen) return toast("Elige tu régimen fiscal.");
+    if (p.regimen === "Sueldos y Salarios e Ingresos Asimilados a Salarios" && p.usoCfdi === "G01") toast("Ojo: con Sueldos y Salarios el SAT no suele aceptar G01.", 5000);
+    try {
+      await setDoc(userDoc(), { perfil: p, updatedAt: serverTimestamp() }, { merge: true });
+      perfil = p; loadPerfilForm(); render(); toast("Datos fiscales guardados ✓");
+      if (!configCompleta()) setTab("ajustes"); else setTab("tickets");
+    } catch (e) { toast("No se pudo guardar: " + e.message, 6000); }
+  };
+
+  /* ---------- Ajustes ---------- */
+  const CF = ["geminiKey","model","repo","token","branch"];
+  function loadConfigForm() {
+    CF.forEach((k) => { $("#c_" + k).value = config[k] ?? ""; });
+    if (!config.model) $("#c_model").value = DEFAULT_MODEL;
+    if (!config.branch) $("#c_branch").value = "main";
+  }
+  const configCompleta = () => !!(config.repo && config.token);
+  const readConfigForm = () => {
+    const c = {};
+    CF.forEach((k) => { c[k] = $("#c_" + k).value.trim(); });
+    c.repo = c.repo.replace(/^https?:\/\/github\.com\//i, "").replace(/\.git$/i, "").replace(/\/+$/, "");
+    c.model = c.model || DEFAULT_MODEL; c.branch = c.branch || "main";
+    return c;
+  };
+  $("#fConfig").onsubmit = async (ev) => {
+    ev.preventDefault();
+    const c = readConfigForm();
+    if (c.repo && !/^[\w.-]+\/[\w.-]+$/.test(c.repo)) return toast("El repositorio debe verse así: usuario/factura-robot");
+    try {
+      await setDoc(configDoc(), { ...c, updatedAt: serverTimestamp() });
+      config = c; loadConfigForm(); render(); toast("Ajustes guardados ✓"); setTab("tickets");
+    } catch (e) { toast("No se pudo guardar: " + e.message, 6000); }
+  };
+  $("#btnTestGh").onclick = async () => {
+    const c = readConfigForm();
+    if (!c.repo || !c.token) return toast("Pon el repositorio y el token.");
+    try {
+      const r = await fetch(`https://api.github.com/repos/${c.repo}/actions/workflows/facturar.yml`, { headers: ghHeaders(c.token) });
+      if (r.ok) toast("GitHub OK ✓ Encontré el robot.");
+      else if (r.status === 404) toast("No encontré el repo o el archivo .github/workflows/facturar.yml (o el token no tiene acceso).", 6000);
+      else if (r.status === 401) toast("Token inválido o vencido.", 5000);
+      else toast("GitHub respondió " + r.status, 5000);
+    } catch (e) { toast("Sin conexión con GitHub: " + e.message, 5000); }
+  };
+  $("#btnTestGemini").onclick = async () => {
+    const c = readConfigForm();
+    if (!c.geminiKey) return toast("Pon tu API key de Gemini.");
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.model)}?key=${encodeURIComponent(c.geminiKey)}`);
+      if (r.ok) toast("Gemini OK ✓");
+      else { const j = await r.json().catch(() => ({})); toast("Gemini: " + (j.error?.message || r.status), 6000); }
+    } catch (e) { toast("Sin conexión con Gemini: " + e.message, 5000); }
+  };
+  const ghHeaders = (token) => ({ "Accept": "application/vnd.github+json", "Authorization": `Bearer ${token}`, "X-GitHub-Api-Version": "2022-11-28" });
+
+  /* ---------- Render ---------- */
+  function hint(t) {
+    if (t.status !== "pendiente" || !t.fecha) return "";
+    const [y, m] = t.fecha.split("-").map(Number);
+    const now = new Date();
+    if (y === now.getFullYear() && m === now.getMonth() + 1) {
+      const last = new Date(y, m, 0).getDate();
+      const days = last - now.getDate();
+      return days <= 5 ? `Factúralo antes del ${last} (quedan ${days} día${days === 1 ? "" : "s"}).` : "";
+    }
+    return "Es de otro mes: puede que el portal ya no lo acepte.";
+  }
+  function fmtFecha(f) {
+    if (!f) return "Sin fecha";
+    const [y, m, d] = f.split("-").map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" });
+  }
+  function stale(t) {
+    const ts = t.updatedAt?.toMillis?.();
+    return ["en_cola","en_proceso"].includes(t.status) && ts && Date.now() - ts > 8 * 60 * 1000;
+  }
+
+  function render() {
+    const n = [];
+    if (!perfilCompleto()) n.push(`<div class="notice warn"><b>Completa tus datos fiscales</b> para que el robot pueda facturar.<br><button class="btn sm" data-go="perfil">Ir a datos fiscales</button></div>`);
+    if (!configCompleta()) n.push(`<div class="notice warn"><b>Conecta el robot de GitHub</b> en Ajustes.<br><button class="btn sm" data-go="ajustes">Ir a ajustes</button></div>`);
+    $("#setupNotices").innerHTML = n.join("");
+    $("#setupNotices").querySelectorAll("[data-go]").forEach((b) => { b.onclick = () => setTab(b.dataset.go); });
+
+    const now = new Date();
+    const pend = tickets.filter((t) => FACTURABLE.has(t.status)).length;
+    const mes = tickets.filter((t) => t.status === "facturado" && t.facturadoAt?.toDate?.() && t.facturadoAt.toDate().getMonth() === now.getMonth() && t.facturadoAt.toDate().getFullYear() === now.getFullYear())
+      .reduce((s, t) => s + Number(t.total || 0), 0);
+    $("#stPend").textContent = pend;
+    $("#stMes").textContent = money(mes);
+
+    if (!tickets.length) {
+      $("#list").innerHTML = `<div class="empty"><div class="big">🧾</div><b>Aún no hay tickets</b><div>Toca <b>＋ Ticket</b> y tómale foto a tu ticket de Walmart o Sam's.</div></div>`;
+      return;
+    }
+    $("#list").innerHTML = tickets.map((t) => {
+      const [label, cls] = STATUS[t.status] || [t.status, "b-idle"];
+      const h = hint(t);
+      const ghLink = t.runUrl || (config.repo ? `https://github.com/${config.repo}/actions` : "");
+      const busy = ["en_cola","en_proceso"].includes(t.status);
+      const tc = String(t.tc || "");
+      return `<div class="ticket">
+        <div class="t-head">
+          <div><div class="t-store">${esc(t.tienda || "Ticket")}</div>
+          <div class="t-meta">${esc(fmtFecha(t.fecha))} · TC …${esc(tc.slice(-6))} · TR ${esc(t.tr)}</div></div>
+          <div class="t-total">${money(t.total)}</div>
+        </div>
+        <span class="badge ${cls}">${esc(label)}</span>
+        ${t.mensaje && !["pendiente"].includes(t.status) ? `<div class="t-msg">${esc(t.mensaje)}</div>` : ""}
+        ${h ? `<div class="t-hint">${esc(h)}</div>` : ""}
+        ${stale(t) ? `<div class="t-hint">Lleva rato sin avanzar. Revisa en GitHub o vuelve a intentarlo.</div>` : ""}
+        <div class="t-actions">
+          ${FACTURABLE.has(t.status) || stale(t) ? `<button class="btn sm" data-act="facturar" data-id="${esc(t.id)}">${t.status === "pendiente" ? "Facturar" : "Reintentar"}</button>` : ""}
+          ${t.tieneArchivos ? `<button class="btn sm accent" data-act="archivos" data-id="${esc(t.id)}">Descargar PDF / XML</button>` : ""}
+          ${ghLink && t.status !== "pendiente" ? `<a class="btn sm ghost" href="${esc(ghLink)}" target="_blank" rel="noopener">Ver en GitHub</a>` : ""}
+          ${!busy || stale(t) ? `<button class="btn sm danger" data-act="borrar" data-id="${esc(t.id)}">Borrar</button>` : ""}
+        </div>
+      </div>`;
+    }).join("");
+    $("#list").querySelectorAll("[data-act]").forEach((b) => {
+      b.onclick = () => {
+        const t = tickets.find((x) => x.id === b.dataset.id);
+        if (!t) return;
+        if (b.dataset.act === "facturar") facturar(t, b);
+        if (b.dataset.act === "archivos") descargar(t, b);
+        if (b.dataset.act === "borrar") borrar(t);
+      };
+    });
+  }
+
+  /* ---------- Acciones ---------- */
+  async function facturar(t, btn) {
+    if (!perfilCompleto()) { toast("Primero completa tus datos fiscales."); return setTab("perfil"); }
+    if (!configCompleta()) { toast("Primero conecta el robot en Ajustes."); return setTab("ajustes"); }
+    if (btn) btn.disabled = true;
+    const ref = doc(db, "users", user.uid, "tickets", t.id);
+    try {
+      await updateDoc(ref, { status: "en_cola", mensaje: "Arrancando el robot (tarda 1–2 min)…", runUrl: null, updatedAt: serverTimestamp() });
+      const r = await fetch(`https://api.github.com/repos/${config.repo}/actions/workflows/facturar.yml/dispatches`, {
+        method: "POST",
+        headers: { ...ghHeaders(config.token), "Content-Type": "application/json" },
+        body: JSON.stringify({ ref: config.branch || "main", inputs: { uid: user.uid, ticketId: t.id } })
+      });
+      if (r.status !== 204) {
+        const j = await r.json().catch(() => ({}));
+        const msg = r.status === 401 ? "Token de GitHub inválido o vencido." : r.status === 404 ? "No encontré el robot en GitHub (revisa repo, rama y permisos del token)." : (j.message || "GitHub respondió " + r.status);
+        await updateDoc(ref, { status: "error", mensaje: msg, updatedAt: serverTimestamp() });
+        toast(msg, 6000);
+      } else toast("Robot en camino 🤖");
+    } catch (e) {
+      await updateDoc(ref, { status: "error", mensaje: "No se pudo contactar a GitHub: " + e.message, updatedAt: serverTimestamp() }).catch(() => {});
+      toast("No se pudo contactar a GitHub.", 5000);
+    } finally { if (btn) btn.disabled = false; }
+  }
+
+  async function descargar(t, btn) {
+    btn.disabled = true;
+    try {
+      const snap = await getDocs(collection(db, "users", user.uid, "tickets", t.id, "archivos"));
+      if (snap.empty) return toast("No hay archivos guardados. Revisa tu correo.");
+      snap.forEach((d) => {
+        const f = d.data();
+        const bin = atob(f.base64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const type = f.tipo === "pdf" ? "application/pdf" : f.tipo === "xml" ? "application/xml" : "application/octet-stream";
+        const url = URL.createObjectURL(new Blob([bytes], { type }));
+        const a = document.createElement("a");
+        a.href = url; a.download = f.nombre || d.id; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
+      });
+    } catch (e) { toast("No se pudieron descargar: " + e.message, 5000); }
+    finally { btn.disabled = false; }
+  }
+
+  async function borrar(t) {
+    if (!confirm(`¿Borrar el ticket de ${t.tienda || "la tienda"} por ${money(t.total)}? Esto no cancela ninguna factura.`)) return;
+    try {
+      const arch = await getDocs(collection(db, "users", user.uid, "tickets", t.id, "archivos"));
+      await Promise.all(arch.docs.map((d) => deleteDoc(d.ref)));
+      await deleteDoc(doc(db, "users", user.uid, "tickets", t.id));
+      toast("Ticket borrado");
+    } catch (e) { toast("No se pudo borrar: " + e.message, 5000); }
+  }
+
+  /* ---------- Nuevo ticket ---------- */
+  const dlg = $("#dlgTicket");
+  let leyendo = false;
+  function resetTicketForm() {
+    $("#fTicket").reset();
+    $("#t_tienda").value = "Walmart"; $("#t_formaPago").value = "tarjeta_debito";
+    $("#t_fecha").value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    $("#preview").hidden = true; $("#fileTicket").value = "";
+  }
+  $("#btnNew").onclick = () => { resetTicketForm(); dlg.showModal(); };
+  $("#dlgClose").onclick = () => dlg.close();
+
+  $("#fileTicket").onchange = async (ev) => {
+    const file = ev.target.files?.[0];
+    if (!file) return;
+    $("#preview").hidden = false;
+    $("#previewImg").src = URL.createObjectURL(file);
+    if (!config.geminiKey) { $("#previewMsg").innerHTML = "Sin API key de Gemini: llena los datos a mano o agrégala en Ajustes."; return; }
+    $("#previewMsg").innerHTML = `<span class="spin"></span> Leyendo ticket…`;
+    leyendo = true;
+    try {
+      const b64 = await comprimir(file);
+      const d = await leerTicket(b64);
+      if (d.tienda && TIENDAS.includes(d.tienda)) $("#t_tienda").value = d.tienda;
+      if (d.tc) $("#t_tc").value = String(d.tc).replace(/\D/g, "");
+      if (d.tr) $("#t_tr").value = String(d.tr).replace(/\D/g, "");
+      if (d.total || d.total === 0) $("#t_total").value = Number(d.total).toFixed(2);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(d.fecha || "")) $("#t_fecha").value = d.fecha;
+      if (FORMAS.some(([v]) => v === d.formaPago)) $("#t_formaPago").value = d.formaPago;
+      const falta = [!d.tc && "TC", !d.tr && "TR"].filter(Boolean);
+      $("#previewMsg").innerHTML = falta.length ? `⚠️ No pude leer: ${falta.join(", ")}. Escríbelo a mano.` : "✓ Listo. Revisa que el TC y el TR coincidan con el ticket.";
+      if (d.tienda === "Otra") $("#previewMsg").innerHTML += "<br>⚠️ Esta tienda no es de Walmart México; el robot solo factura Walmart, Sam's, Bodega y Superama.";
+    } catch (e) {
+      $("#previewMsg").textContent = "No pude leer el ticket (" + e.message + "). Llena los datos a mano.";
+    } finally { leyendo = false; }
+  };
+
+  async function comprimir(file, max = 1600) {
+    const bmp = await createImageBitmap(file);
+    const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    bmp.close?.();
+    return c.toDataURL("image/jpeg", 0.85).split(",")[1];
+  }
+
+  async function leerTicket(b64) {
+    const prompt = `Lee este ticket de compra de México (Walmart, Sam's Club, Bodega Aurrera o Walmart Express/Superama) y devuelve JSON:
+- tienda: una de ${TIENDAS.map((t) => `"${t}"`).join(", ")}.
+- tc: el número largo que sigue a "TC#" (arriba del código de barras). Solo dígitos, sin espacios.
+- tr: el número que sigue a "TR#". Solo dígitos, conserva los ceros a la izquierda.
+- fecha: fecha de compra en formato YYYY-MM-DD (en el ticket viene como DD/MM/AA).
+- total: el TOTAL pagado, como número.
+- formaPago: una de "tarjeta_debito", "tarjeta_credito", "efectivo", "monedero", "transferencia", "vales", "otro" (por ejemplo "Debit Mastercard" o "Débito" es tarjeta_debito).
+Si un dato no se ve con claridad, devuélvelo como texto vacío (o 0 en total). No inventes dígitos.`;
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.model || DEFAULT_MODEL)}:generateContent?key=${encodeURIComponent(config.geminiKey)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }],
+        generationConfig: {
+          temperature: 0,
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              tienda: { type: "STRING", enum: TIENDAS },
+              tc: { type: "STRING" }, tr: { type: "STRING" }, fecha: { type: "STRING" },
+              total: { type: "NUMBER" },
+              formaPago: { type: "STRING", enum: FORMAS.map(([v]) => v) }
+            },
+            required: ["tienda","tc","tr","fecha","total","formaPago"]
+          }
+        }
+      })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error?.message || "Gemini respondió " + r.status);
+    const txt = j.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+    return JSON.parse(txt.replace(/^```(?:json)?\s*|\s*```$/g, ""));
+  }
+
+  $("#fTicket").onsubmit = async (ev) => {
+    ev.preventDefault();
+    if (leyendo) return toast("Espera a que termine de leer el ticket.");
+    const accion = ev.submitter?.value || "guardar";
+    const t = {
+      tienda: $("#t_tienda").value,
+      tc: $("#t_tc").value.replace(/\D/g, ""),
+      tr: $("#t_tr").value.replace(/\D/g, ""),
+      fecha: $("#t_fecha").value,
+      total: Number(String($("#t_total").value).replace(/[^\d.]/g, "")) || 0,
+      formaPago: $("#t_formaPago").value
+    };
+    if (!/^\d{10,30}$/.test(t.tc)) return toast("El TC debe ser el número largo del ticket (solo dígitos).");
+    if (!/^\d{1,10}$/.test(t.tr)) return toast("Falta el TR (número de transacción).");
+    if (t.tienda === "Otra" && !confirm("El robot solo factura en el portal de Walmart México. ¿Guardar de todos modos?")) return;
+    const dup = tickets.find((x) => x.tc === t.tc);
+    if (dup && !confirm("Ya tienes un ticket con ese mismo TC. ¿Guardarlo otra vez?")) return;
+    try {
+      const ref = await addDoc(ticketsCol(), { ...t, status: "pendiente", mensaje: "", createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      dlg.close();
+      toast("Ticket guardado ✓");
+      if (accion === "facturar") facturar({ id: ref.id, ...t, status: "pendiente" });
+    } catch (e) { toast("No se pudo guardar: " + e.message, 5000); }
+  };
+}
+</script>
+</body>
+</html>
