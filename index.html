@@ -222,7 +222,7 @@
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, getDocs, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
 /* ======= PEGA AQUÍ LA CONFIGURACIÓN DE TU PROYECTO DE FIREBASE ======= */
@@ -307,7 +307,7 @@ function init() {
     const provider = new GoogleAuthProvider();
     try { await signInWithPopup(auth, provider); }
     catch (e) {
-      if (["auth/popup-blocked","auth/operation-not-supported-in-this-environment"].includes(e.code)) await signInWithRedirect(auth, provider);
+      if (e.code === "auth/popup-blocked") toast("Tu navegador bloqueó la ventana de Google. Permite ventanas emergentes para este sitio (o abre la app en Safari) y vuelve a intentar.", 8000);
       else if (e.code !== "auth/popup-closed-by-user" && e.code !== "auth/cancelled-popup-request") toast("No se pudo entrar: " + (e.message || e.code));
     }
   };
