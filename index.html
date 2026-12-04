@@ -95,6 +95,9 @@
   #t_tc,#t_tr,#t_total,#p_rfc,#p_cp{font-family:var(--mono);font-size:15px}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .help{font-size:13px;color:var(--gris);margin-top:5px}
+  .in.dudoso{border-color:var(--ambar);background:#FFF7E0}
+  .tc-alt{margin-top:8px;font-size:14px;color:#5c3d00;background:#FFF1CC;border-radius:12px;padding:10px 12px}
+  .chip{display:block;width:100%;margin-top:8px;border:2px solid var(--ambar);background:#fff;border-radius:10px;padding:10px;font-family:var(--mono);font-size:14px;cursor:pointer;text-align:left}
   .sub{font-size:18px;font-weight:800;letter-spacing:-.01em;margin:26px 0 4px}
 
   /* ---------- Botón escanear ---------- */
@@ -250,7 +253,7 @@
 
     <form id="fTicket" class="stack" novalidate>
       <div><label class="f" for="t_tienda">Tienda</label><select class="in" id="t_tienda"></select></div>
-      <div><label class="f" for="t_tc">TC # (número de ticket)</label><input class="in" id="t_tc" inputmode="numeric" autocomplete="off"><div class="help">El número largo arriba del código de barras.</div></div>
+      <div><label class="f" for="t_tc">TC # (número de ticket)</label><input class="in" id="t_tc" inputmode="numeric" autocomplete="off"><div class="help">El número largo arriba del código de barras.</div><div id="tcAlt" class="tc-alt" hidden></div></div>
       <div class="grid2">
         <div><label class="f" for="t_tr">TR # (transacción)</label><input class="in" id="t_tr" inputmode="numeric" autocomplete="off"></div>
         <div><label class="f" for="t_total">Total</label><input class="in" id="t_total" inputmode="decimal" autocomplete="off"></div>
@@ -529,6 +532,7 @@ function init() {
           ${FACTURABLE.has(t.status) || stale(t) ? `<button class="btn sm" data-act="facturar" data-id="${esc(t.id)}">${t.status === "pendiente" ? "Facturar" : "Reintentar"}</button>` : ""}
           ${t.tieneArchivos ? `<button class="btn sm accent" data-act="archivos" data-id="${esc(t.id)}">Descargar PDF y XML</button>` : ""}
           ${ghLink && t.status !== "pendiente" ? `<a class="btn sm ghost" href="${esc(ghLink)}" target="_blank" rel="noopener">Ver en GitHub</a>` : ""}
+          ${FACTURABLE.has(t.status) ? `<button class="btn sm ghost" data-act="editar" data-id="${esc(t.id)}">Corregir datos</button>` : ""}
           ${!busy || stale(t) ? `<button class="btn sm danger" data-act="borrar" data-id="${esc(t.id)}">Borrar</button>` : ""}
         </div>
       </article>`;
@@ -541,6 +545,7 @@ function init() {
         if (b.dataset.act === "facturar") facturar(t, b);
         if (b.dataset.act === "archivos") descargar(t, b);
         if (b.dataset.act === "borrar") borrar(t);
+        if (b.dataset.act === "editar") editar(t);
       };
     });
   }
@@ -602,14 +607,23 @@ function init() {
 
   /* ---------- Nuevo ticket ---------- */
   const dlg = $("#dlgTicket");
-  let leyendo = false;
+  let leyendo = false, editando = null;
   function resetTicketForm() {
+    editando = null; $("#dlgTitle").textContent = "Nuevo ticket"; $("#drop").hidden = false;
+    $("#tcAlt").hidden = true; $("#t_tc").classList.remove("dudoso");
     $("#fTicket").reset();
     $("#t_tienda").value = "Walmart"; $("#t_formaPago").value = "tarjeta_debito";
     $("#t_fecha").value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     $("#preview").hidden = true; $("#fileTicket").value = "";
   }
   $("#btnNew").onclick = () => { resetTicketForm(); dlg.showModal(); };
+  function editar(t) {
+    resetTicketForm();
+    editando = t.id; $("#dlgTitle").textContent = "Corregir ticket"; $("#drop").hidden = true;
+    $("#t_tienda").value = t.tienda || "Walmart"; $("#t_tc").value = t.tc || ""; $("#t_tr").value = t.tr || "";
+    $("#t_total").value = t.total ? Number(t.total).toFixed(2) : ""; $("#t_fecha").value = t.fecha || ""; $("#t_formaPago").value = t.formaPago || "tarjeta_debito";
+    dlg.showModal();
+  }
   $("#dlgClose").onclick = () => dlg.close();
 
   $("#fileTicket").onchange = async (ev) => {
@@ -617,25 +631,47 @@ function init() {
     if (!file) return;
     $("#preview").hidden = false;
     $("#previewImg").src = URL.createObjectURL(file);
+    $("#tcAlt").hidden = true; $("#t_tc").classList.remove("dudoso");
     if (!config.geminiKey) { $("#previewMsg").innerHTML = "Sin API key de Gemini: llena los datos a mano o agrégala en Ajustes."; return; }
     $("#previewMsg").innerHTML = `<span class="spin"></span> Leyendo ticket…`;
     leyendo = true;
     try {
       const b64 = await comprimir(file);
-      const d = await leerTicket(b64);
+      // Dos lecturas en paralelo con modelos distintos para comparar el TC
+      const modelos = modelosGemini();
+      const lecturas = await Promise.allSettled([leerTicket(b64, modelos), leerTicket(b64, [...modelos.slice(1), modelos[0]])]);
+      const ok = lecturas.filter((x) => x.status === "fulfilled").map((x) => x.value);
+      if (!ok.length) throw lecturas[0].reason;
+      const d = ok[0];
+      const limpiar = (v) => String(v || "").replace(/\D/g, "");
+      const tcs = [...new Set(ok.map((x) => limpiar(x.tc)).filter(Boolean))];
       if (d.tienda && TIENDAS.includes(d.tienda)) $("#t_tienda").value = d.tienda;
-      if (d.tc) $("#t_tc").value = String(d.tc).replace(/\D/g, "");
-      if (d.tr) $("#t_tr").value = String(d.tr).replace(/\D/g, "");
+      if (tcs[0]) $("#t_tc").value = tcs[0];
+      if (d.tr) $("#t_tr").value = limpiar(d.tr);
       if (d.total || d.total === 0) $("#t_total").value = Number(d.total).toFixed(2);
       if (/^\d{4}-\d{2}-\d{2}$/.test(d.fecha || "")) $("#t_fecha").value = d.fecha;
       if (FORMAS.some(([v]) => v === d.formaPago)) $("#t_formaPago").value = d.formaPago;
-      const falta = [!d.tc && "TC", !d.tr && "TR"].filter(Boolean);
-      $("#previewMsg").innerHTML = falta.length ? `⚠️ No pude leer: ${falta.join(", ")}. Escríbelo a mano.` : "✓ Listo. Revisa que el TC y el TR coincidan con el ticket.";
+      const falta = [!tcs.length && "TC", !d.tr && "TR"].filter(Boolean);
+      if (tcs.length > 1) {
+        $("#t_tc").classList.add("dudoso");
+        $("#tcAlt").hidden = false;
+        $("#tcAlt").innerHTML = `Las dos lecturas no coinciden. Toca el que sea igual a tu ticket:` + tcs.map((v) => `<button type="button" class="chip" data-tc="${esc(v)}">${esc(v.replace(/(\d{4})(?=\d)/g, "$1 "))}</button>`).join("");
+        $("#tcAlt").querySelectorAll("[data-tc]").forEach((b) => { b.onclick = () => { $("#t_tc").value = b.dataset.tc; $("#t_tc").classList.remove("dudoso"); $("#tcAlt").hidden = true; }; });
+        $("#previewMsg").innerHTML = "⚠️ Revisa el TC: la IA no está segura de un dígito.";
+      } else if (falta.length) {
+        $("#previewMsg").innerHTML = `⚠️ No pude leer: ${falta.join(", ")}. Escríbelo a mano.`;
+      } else {
+        $("#previewMsg").innerHTML = ok.length > 1 ? "✓ Leído dos veces y coincide. Échale un ojo al TC y al TR." : "✓ Listo. Compara el TC y el TR con tu ticket.";
+      }
       if (d.tienda === "Otra") $("#previewMsg").innerHTML += "<br>⚠️ Esta tienda no es de Walmart México; el robot solo factura Walmart, Sam's, Bodega y Superama.";
     } catch (e) {
-      $("#previewMsg").textContent = "No pude leer el ticket (" + e.message + "). Llena los datos a mano.";
+      $("#previewMsg").textContent = (/demand|overload|unavailable|503|429|tiempo/i.test(e.message) ? "Gemini está saturado en este momento. " : "No pude leer el ticket. ") + "Escribe los datos a mano o vuelve a tomar la foto en un rato.";
     } finally { leyendo = false; }
   };
+
+  function modelosGemini() {
+    return [...new Set([config.model || DEFAULT_MODEL, "gemini-2.5-flash", "gemini-flash-lite-latest", "gemini-2.5-flash-lite"])];
+  }
 
   async function comprimir(file, max = 1600) {
     const bmp = await createImageBitmap(file);
@@ -647,16 +683,30 @@ function init() {
     return c.toDataURL("image/jpeg", 0.85).split(",")[1];
   }
 
-  async function leerTicket(b64) {
+  async function leerTicket(b64, modelos) {
+    let ultimo;
+    for (const modelo of modelos) {
+      try { return await leerConModelo(b64, modelo); }
+      catch (e) { ultimo = e; if (/API key|PERMISSION|invalid/i.test(e.message)) throw e; }
+    }
+    throw ultimo;
+  }
+
+  async function leerConModelo(b64, modelo) {
     const prompt = `Lee este ticket de compra de México (Walmart, Sam's Club, Bodega Aurrera o Walmart Express/Superama) y devuelve JSON:
 - tienda: una de ${TIENDAS.map((t) => `"${t}"`).join(", ")}.
-- tc: el número largo que sigue a "TC#" (arriba del código de barras). Solo dígitos, sin espacios.
+- tc: el número largo que sigue a "TC#" (arriba del código de barras). Solo dígitos, sin espacios. Léelo dígito por dígito con mucho cuidado (fíjate en 3/8, 4/5/6, 1/7, 0/9).
 - tr: el número que sigue a "TR#". Solo dígitos, conserva los ceros a la izquierda.
 - fecha: fecha de compra en formato YYYY-MM-DD (en el ticket viene como DD/MM/AA).
 - total: el TOTAL pagado, como número.
 - formaPago: una de "tarjeta_debito", "tarjeta_credito", "efectivo", "monedero", "transferencia", "vales", "otro" (por ejemplo "Debit Mastercard" o "Débito" es tarjeta_debito).
 Si un dato no se ve con claridad, devuélvelo como texto vacío (o 0 en total). No inventes dígitos.`;
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(config.model || DEFAULT_MODEL)}:generateContent?key=${encodeURIComponent(config.geminiKey)}`, {
+    const ctrl = new AbortController();
+    const reloj = setTimeout(() => ctrl.abort(), 25000);
+    let r;
+    try {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent?key=${encodeURIComponent(config.geminiKey)}`, {
+      signal: ctrl.signal,
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -677,6 +727,8 @@ Si un dato no se ve con claridad, devuélvelo como texto vacío (o 0 en total). 
         }
       })
     });
+    } catch (e) { throw new Error(e.name === "AbortError" ? "Se acabó el tiempo de espera" : e.message); }
+    finally { clearTimeout(reloj); }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.error?.message || "Gemini respondió " + r.status);
     const txt = j.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
@@ -698,13 +750,15 @@ Si un dato no se ve con claridad, devuélvelo como texto vacío (o 0 en total). 
     if (!/^\d{10,30}$/.test(t.tc)) return toast("El TC debe ser el número largo del ticket (solo dígitos).");
     if (!/^\d{1,10}$/.test(t.tr)) return toast("Falta el TR (número de transacción).");
     if (t.tienda === "Otra" && !confirm("El robot solo factura en el portal de Walmart México. ¿Guardar de todos modos?")) return;
-    const dup = tickets.find((x) => x.tc === t.tc);
+    const dup = tickets.find((x) => x.tc === t.tc && x.id !== editando);
     if (dup && !confirm("Ya tienes un ticket con ese mismo TC. ¿Guardarlo otra vez?")) return;
     try {
-      const ref = await addDoc(ticketsCol(), { ...t, status: "pendiente", mensaje: "", createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+      let id = editando;
+      if (editando) await updateDoc(doc(db, "users", user.uid, "tickets", editando), { ...t, status: "pendiente", mensaje: "", runUrl: null, updatedAt: serverTimestamp() });
+      else id = (await addDoc(ticketsCol(), { ...t, status: "pendiente", mensaje: "", createdAt: serverTimestamp(), updatedAt: serverTimestamp() })).id;
       dlg.close();
-      toast("Ticket guardado ✓");
-      if (accion === "facturar") facturar({ id: ref.id, ...t, status: "pendiente" });
+      toast(editando ? "Ticket corregido ✓" : "Ticket guardado ✓");
+      if (accion === "facturar") facturar({ id, ...t, status: "pendiente" });
     } catch (e) { toast("No se pudo guardar: " + e.message, 5000); }
   };
 }
