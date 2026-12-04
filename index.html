@@ -3,96 +3,140 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#123a2c">
+<meta name="theme-color" content="#2536E8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Factura Fácil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Martian+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#f4f2ec; --card:#ffffff; --ink:#1b1f1d; --muted:#6b726e; --line:#e4e1d8;
-    --brand:#123a2c; --brand-2:#1f5a44; --accent:#e9b949;
-    --ok:#1d7a4f; --ok-bg:#e3f3ea; --info:#2456a6; --info-bg:#e6eefb;
-    --warn:#9a6400; --warn-bg:#fdf1d6; --bad:#b3261e; --bad-bg:#fbe6e4; --idle-bg:#efede7;
-    --r:14px; --shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.05);
+    --concreto:#DADDE3; --papel:#FFFDF8; --tinta:#16171B; --gris:#5E636E; --raya:#C9CDD5;
+    --cobalto:#2536E8; --cobalto-2:#1B28B8; --sticker:#FFD33D;
+    --verde:#0B8A4A; --rojo:#D7263D; --ambar:#B97800; --azul:#2536E8; --neutro:#7A7F8A;
+    --display:"Bricolage Grotesque",system-ui,sans-serif; --mono:"Martian Mono",ui-monospace,monospace;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;background:var(--concreto);color:var(--tinta);font:16px/1.5 var(--display);-webkit-font-smoothing:antialiased}
   [hidden]{display:none!important}
   button,input,select{font:inherit;color:inherit}
-  .wrap{max-width:640px;margin:0 auto;padding:0 16px 120px}
-  .center{min-height:100vh;display:grid;place-items:center;text-align:center;padding:24px}
-  header.top{background:var(--brand);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 0}
-  header.top .row{max-width:640px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.01em;font-size:19px}
-  .logo .mark{width:32px;height:32px;border-radius:9px;background:var(--accent);color:var(--brand);display:grid;place-items:center;font-weight:800;font-size:15px}
-  .who{display:flex;align-items:center;gap:8px;font-size:13px;opacity:.9}
-  .who img{width:28px;height:28px;border-radius:50%}
-  .linkbtn{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:4px;font-size:13px}
-  nav.tabs{max-width:640px;margin:12px auto 0;display:flex;gap:4px}
-  nav.tabs button{flex:1;background:transparent;border:0;color:#cfe0d8;padding:10px 4px 12px;cursor:pointer;font-weight:600;border-bottom:3px solid transparent}
-  nav.tabs button.on{color:#fff;border-bottom-color:var(--accent)}
-  h2{font-size:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:22px 2px 10px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px}
-  .stack>*+*{margin-top:10px}
-  .notice{border-radius:12px;padding:12px 14px;font-size:14px;margin-top:14px}
-  .notice.warn{background:var(--warn-bg);color:#5c3d00}
-  .notice.bad{background:var(--bad-bg);color:#6d1712}
-  .notice button{margin-top:8px}
-  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
-  .stat b{display:block;font-size:22px;letter-spacing:-.02em}
-  .stat span{font-size:13px;color:var(--muted)}
-  .ticket{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
-  .ticket+.ticket{margin-top:10px}
-  .t-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-  .t-store{font-weight:700}
-  .t-meta{font-size:13px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
-  .t-total{font-weight:700;font-size:18px;white-space:nowrap}
-  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:10px}
-  .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-  .b-idle{background:var(--idle-bg);color:#555}
-  .b-info{background:var(--info-bg);color:var(--info)}
-  .b-ok{background:var(--ok-bg);color:var(--ok)}
-  .b-warn{background:var(--warn-bg);color:var(--warn)}
-  .b-bad{background:var(--bad-bg);color:var(--bad)}
-  .b-info::before{animation:pulse 1.2s infinite}
-  @keyframes pulse{50%{opacity:.25}}
-  .t-msg{font-size:13px;color:var(--muted);margin-top:6px;white-space:pre-wrap;word-break:break-word}
-  .t-hint{font-size:12.5px;margin-top:6px;color:var(--warn)}
-  .t-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .btn{border:0;border-radius:11px;padding:11px 16px;font-weight:650;cursor:pointer;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+  :focus-visible{outline:3px solid var(--sticker);outline-offset:2px;border-radius:6px}
+  .center{min-height:100vh;display:grid;place-items:center;padding:24px}
+
+  /* ---------- Header ---------- */
+  header.top{background:var(--cobalto);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 20px 0;position:relative;overflow:hidden}
+  header.top::after{content:"";position:absolute;inset:auto -10% -1px -10%;height:18px;background:var(--concreto);
+    -webkit-mask:radial-gradient(circle at 9px 0,transparent 8px,#000 8.5px) 0 0/18px 18px repeat-x;mask:radial-gradient(circle at 9px 0,transparent 8px,#000 8.5px) 0 0/18px 18px repeat-x}
+  .row{max-width:620px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+  .logo .mark{width:34px;height:34px;border-radius:8px 8px 3px 3px;background:var(--sticker);color:var(--cobalto);display:grid;place-items:center;font-weight:800;font-size:18px;transform:rotate(-6deg)}
+  .who{display:flex;align-items:center;gap:8px;font-size:14px}
+  .who img{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.5)}
+  .linkbtn{background:none;border:0;color:#fff;opacity:.85;cursor:pointer;padding:6px;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+  .hero{max-width:620px;margin:26px auto 6px}
+  .hero h1{margin:0;font-size:clamp(34px,9vw,52px);line-height:1.02;letter-spacing:-.035em;font-weight:800}
+  .hero h1 #stPend{display:inline-block;background:var(--sticker);color:var(--cobalto);padding:0 .18em;border-radius:10px;transform:rotate(-3deg)}
+  .hero p{margin:10px 0 0;font-size:16px;color:#C9CEFF}
+  .hero p b{color:#fff;font-family:var(--mono);font-weight:600;font-size:14px}
+  nav.tabs{max-width:620px;margin:22px auto 34px;display:flex;gap:4px;background:var(--cobalto-2);padding:4px;border-radius:14px}
+  nav.tabs button{flex:1;background:transparent;border:0;color:#C9CEFF;padding:10px 6px;cursor:pointer;font-weight:600;border-radius:10px;font-size:15px}
+  nav.tabs button.on{background:#fff;color:var(--cobalto)}
+  .compact .hero{display:none}
+
+  .wrap{max-width:620px;margin:0 auto;padding:8px 16px 140px}
+  h2{font-size:22px;letter-spacing:-.02em;font-weight:800;margin:22px 4px 14px}
+
+  /* ---------- Avisos ---------- */
+  .notice{border-radius:14px;padding:14px 16px;font-size:15px;margin-top:12px;background:var(--papel);border-left:6px solid var(--ambar)}
+  .notice button{margin-top:10px}
+
+  /* ---------- Ticket como recibo térmico ---------- */
+  .ticket{position:relative;background:var(--papel);padding:20px 20px 30px;margin:0 4px 26px;
+    -webkit-mask:radial-gradient(circle at 8px 100%,transparent 7px,#000 7.5px) bottom/16px 100% repeat-x;mask:radial-gradient(circle at 8px 100%,transparent 7px,#000 7.5px) bottom/16px 100% repeat-x;
+    filter:drop-shadow(0 6px 10px rgba(22,23,27,.10))}
+  .t-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .t-store{font-weight:800;font-size:21px;letter-spacing:-.02em}
+  .t-total{font-family:var(--mono);font-weight:600;font-size:18px;white-space:nowrap}
+  .t-rule{border:0;border-top:2px dashed var(--raya);margin:12px 0}
+  .t-meta{font-family:var(--mono);font-size:12.5px;color:var(--gris);display:grid;grid-template-columns:auto 1fr;gap:3px 14px}
+  .t-meta dt{color:var(--neutro)} .t-meta dd{margin:0;overflow-wrap:anywhere;color:var(--tinta)}
+  .stamp{display:inline-block;margin:14px 0 0 2px;font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.06em;
+    padding:6px 12px;border:3px double currentColor;border-radius:8px;transform:rotate(-9deg);opacity:.86;background:color-mix(in srgb,currentColor 7%,transparent);pointer-events:none}
+  .st-ok{color:var(--verde)} .st-bad{color:var(--rojo)} .st-warn{color:var(--ambar)} .st-info{color:var(--azul)} .st-idle{color:var(--neutro)}
+  .st-info{animation:latido 1.4s ease-in-out infinite}
+  @keyframes latido{50%{opacity:.35}}
+  .stamp-in{animation:sello .35s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes sello{from{transform:rotate(-9deg) scale(1.9);opacity:0}}
+  .t-msg{font-size:14px;color:var(--gris);margin-top:12px;white-space:pre-wrap;word-break:break-word}
+  .t-hint{font-size:13.5px;margin-top:8px;color:var(--ambar);font-weight:600}
+  .t-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+
+  /* ---------- Botones ---------- */
+  .btn{border:0;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer;background:var(--cobalto);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .08s}
+  .btn:active{transform:scale(.97)}
   .btn:disabled{opacity:.5;cursor:not-allowed}
-  .btn.sm{padding:8px 12px;font-size:14px;border-radius:9px}
-  .btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--line)}
-  .btn.danger{background:transparent;color:var(--bad);border:1.5px solid var(--line)}
-  .btn.accent{background:var(--accent);color:var(--brand)}
+  .btn.sm{padding:9px 14px;font-size:14px;border-radius:10px}
+  .btn.ghost{background:transparent;color:var(--cobalto);box-shadow:inset 0 0 0 2px var(--cobalto)}
+  .btn.danger{background:transparent;color:var(--rojo);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--rojo) 35%,transparent)}
+  .btn.accent{background:var(--sticker);color:var(--tinta)}
   .btn.block{width:100%}
-  .empty{text-align:center;color:var(--muted);padding:36px 16px}
-  .empty .big{font-size:40px}
-  label.f{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
-  .in{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;outline:none}
-  .in:focus{border-color:var(--brand-2)}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .help{font-size:12.5px;color:var(--muted);margin-top:4px}
-  .fab{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:5;border:0;border-radius:18px;background:var(--accent);color:var(--brand);font-weight:800;padding:16px 20px;box-shadow:0 8px 24px rgba(18,58,44,.3);cursor:pointer;font-size:16px;display:flex;align-items:center;gap:8px}
-  dialog{border:0;border-radius:18px;padding:0;width:min(560px,calc(100vw - 20px));max-height:calc(100vh - 20px);box-shadow:0 20px 60px rgba(0,0,0,.3)}
-  dialog::backdrop{background:rgba(10,20,15,.5)}
-  .dlg-h{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1}
-  .dlg-h b{font-size:17px}
-  .dlg-b{padding:16px 18px}
-  .x{background:none;border:0;font-size:24px;line-height:1;cursor:pointer;color:var(--muted)}
-  .drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center;cursor:pointer;display:block;background:#faf9f6}
-  .drop .big{font-size:34px}
-  .preview{display:flex;gap:12px;align-items:center;margin-top:12px}
-  .preview img{width:72px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
-  .spin{width:18px;height:18px;border:2.5px solid rgba(0,0,0,.15);border-top-color:var(--brand);border-radius:50%;animation:sp .8s linear infinite;display:inline-block;vertical-align:middle}
+
+  .empty{text-align:center;padding:30px 20px 40px;background:var(--papel);margin:0 4px;
+    -webkit-mask:radial-gradient(circle at 8px 100%,transparent 7px,#000 7.5px) bottom/16px 100% repeat-x;mask:radial-gradient(circle at 8px 100%,transparent 7px,#000 7.5px) bottom/16px 100% repeat-x}
+  .empty b{display:block;font-size:22px;letter-spacing:-.02em;margin-bottom:6px}
+  .empty div{color:var(--gris)}
+
+  /* ---------- Formularios ---------- */
+  .card{background:var(--papel);border-radius:18px;padding:20px}
+  .stack>*+*{margin-top:14px}
+  label.f{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+  .in{width:100%;padding:13px 14px;border:2px solid var(--raya);border-radius:12px;background:#fff;outline:none;font-size:16px}
+  .in:focus{border-color:var(--cobalto)}
+  #t_tc,#t_tr,#t_total,#p_rfc,#p_cp{font-family:var(--mono);font-size:15px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .help{font-size:13px;color:var(--gris);margin-top:5px}
+  .sub{font-size:18px;font-weight:800;letter-spacing:-.01em;margin:26px 0 4px}
+
+  /* ---------- Botón escanear ---------- */
+  .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));z-index:5;border:0;border-radius:18px;background:var(--sticker);color:var(--tinta);
+    font-weight:800;font-size:17px;padding:17px 26px;cursor:pointer;display:flex;white-space:nowrap;align-items:center;gap:10px;box-shadow:0 0 0 3px var(--tinta),6px 6px 0 3px var(--tinta)}
+  .fab:active{transform:translateX(-50%) translate(3px,3px);box-shadow:0 0 0 3px var(--tinta),3px 3px 0 3px var(--tinta)}
+  .fab svg{width:22px;height:22px}
+
+  /* ---------- Hoja de nuevo ticket ---------- */
+  dialog{border:0;padding:0;width:min(560px,100vw);max-height:92vh;border-radius:22px;background:var(--papel)}
+  @media (max-width:600px){dialog{margin:auto 0 0;border-radius:22px 22px 0 0;max-width:100vw}}
+  dialog::backdrop{background:rgba(22,23,27,.55)}
+  .dlg-h{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 6px;position:sticky;top:0;background:var(--papel);z-index:1}
+  .dlg-h b{font-size:22px;letter-spacing:-.02em}
+  .dlg-b{padding:10px 20px calc(22px + env(safe-area-inset-bottom))}
+  .x{background:var(--concreto);border:0;width:36px;height:36px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}
+  .drop{display:flex;align-items:center;gap:16px;border-radius:16px;padding:18px;cursor:pointer;background:var(--cobalto);color:#fff}
+  .drop .big{width:52px;height:52px;flex:none;border-radius:14px;background:var(--sticker);display:grid;place-items:center}
+  .drop .big svg{width:28px;height:28px;color:var(--tinta)}
+  .drop b{display:block;font-size:18px}
+  .drop .help{color:#C9CEFF;margin:2px 0 0}
+  .preview{display:flex;gap:14px;align-items:center;margin-top:14px;background:#fff;border-radius:14px;padding:10px}
+  .preview img{width:60px;height:80px;object-fit:cover;border-radius:8px}
+  .spin{width:18px;height:18px;border:3px solid rgba(37,54,232,.2);border-top-color:var(--cobalto);border-radius:50%;animation:sp .8s linear infinite;display:inline-block;vertical-align:middle}
   @keyframes sp{to{transform:rotate(360deg)}}
-  #toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#1b1f1d;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:calc(100vw - 32px)}
+
+  #toast{position:fixed;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--tinta);color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:calc(100vw - 32px)}
   #toast.on{opacity:1;transform:translateX(-50%)}
-  .login-card{max-width:360px}
-  .login-card .mark{width:64px;height:64px;border-radius:18px;background:var(--accent);color:var(--brand);display:grid;place-items:center;font-weight:800;font-size:28px;margin:0 auto 16px}
-  .login-card h1{margin:0 0 6px;font-size:26px;letter-spacing:-.02em}
-  .login-card p{color:var(--muted);margin:0 0 22px}
-  code{background:#efede7;padding:1px 5px;border-radius:5px;font-size:.9em}
+
+  /* ---------- Login ---------- */
+  #vLogin{background:var(--cobalto);color:#fff}
+  .login-card{max-width:380px;width:100%}
+  .login-receipt{background:var(--papel);color:var(--tinta);padding:26px 24px 38px;position:relative;transform:rotate(-2deg);margin-bottom:34px;
+    -webkit-mask:radial-gradient(circle at 8px 100%,transparent 7px,#000 7.5px) bottom/16px 100% repeat-x;mask:radial-gradient(circle at 8px 100%,transparent 7px,#000 7.5px) bottom/16px 100% repeat-x}
+  .login-receipt .t-meta{margin-top:12px}
+  .login-receipt .stamp{position:absolute;margin:0;bottom:34px;right:18px;font-size:18px}
+  .login-card h1{margin:0 0 8px;font-size:46px;line-height:1;letter-spacing:-.04em;font-weight:800}
+  .login-card p{margin:0 0 24px;font-size:18px;color:#C9CEFF}
+  #vLogin .btn{background:var(--sticker);color:var(--tinta);font-size:17px;padding:15px}
+  code{background:var(--concreto);padding:1px 5px;border-radius:5px;font-family:var(--mono);font-size:.85em}
+
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -109,18 +153,27 @@
 
 <section id="vLogin" class="center" hidden>
   <div class="login-card">
-    <div class="mark">F</div>
+    <div class="login-receipt" aria-hidden="true">
+      <div class="t-head"><div class="t-store">Sam's Club</div><div class="t-total">$2,556.00</div></div>
+      <hr class="t-rule">
+      <dl class="t-meta"><dt>TC</dt><dd>1963 1914 3339 6272 4215 78</dd><dt>TR</dt><dd>05398</dd></dl>
+      <span class="stamp st-ok">FACTURADO</span>
+    </div>
     <h1>Factura Fácil</h1>
-    <p>Tómale foto al ticket y el robot factura por ti.</p>
+    <p>Le tomas foto al ticket. El robot entra al portal y te manda la factura.</p>
     <button class="btn block" id="btnLogin">Entrar con Google</button>
   </div>
 </section>
 
 <section id="vMain" hidden>
-  <header class="top">
+  <header class="top" id="topbar">
     <div class="row">
       <div class="logo"><div class="mark">F</div>Factura Fácil</div>
       <div class="who"><img id="avatar" alt="" referrerpolicy="no-referrer" hidden><button class="linkbtn" id="btnLogout">Salir</button></div>
+    </div>
+    <div class="hero">
+      <h1><span id="stPend">0</span> <span id="stPendLbl">tickets por facturar</span></h1>
+      <p>Facturado en <span id="stMesNombre">este mes</span>: <b id="stMes">$0.00</b></p>
     </div>
     <nav class="tabs">
       <button data-tab="tickets" class="on">Tickets</button>
@@ -133,10 +186,6 @@
     <!-- TICKETS -->
     <div id="tab-tickets">
       <div id="setupNotices"></div>
-      <div class="stats">
-        <div class="stat"><b id="stPend">0</b><span>Por facturar</span></div>
-        <div class="stat"><b id="stMes">$0</b><span>Facturado este mes</span></div>
-      </div>
       <h2>Tus tickets</h2>
       <div id="list"></div>
     </div>
@@ -174,7 +223,7 @@
         <div><label class="f" for="c_model">Modelo</label><input class="in" id="c_model" autocomplete="off"></div>
         <button class="btn ghost sm" type="button" id="btnTestGemini">Probar Gemini</button>
 
-        <h2 style="margin-top:22px">Robot (GitHub Actions)</h2>
+        <div class="sub">Robot (GitHub)</div>
         <div><label class="f" for="c_repo">Repositorio del robot</label><input class="in" id="c_repo" placeholder="usuario/factura-robot" autocomplete="off"></div>
         <div><label class="f" for="c_token">Token de GitHub</label><input class="in" id="c_token" type="password" autocomplete="off"><div class="help">Token fine-grained, solo para el repo del robot, con permiso <b>Actions: Read and write</b>.</div></div>
         <div><label class="f" for="c_branch">Rama</label><input class="in" id="c_branch" autocomplete="off"></div>
@@ -185,16 +234,16 @@
     </div>
   </div>
 
-  <button class="fab" id="btnNew"><span style="font-size:20px">＋</span> Ticket</button>
+  <button class="fab" id="btnNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg> Escanear ticket</button>
 </section>
 
 <dialog id="dlgTicket">
   <div class="dlg-h"><b id="dlgTitle">Nuevo ticket</b><button class="x" id="dlgClose" aria-label="Cerrar">×</button></div>
   <div class="dlg-b stack">
     <label class="drop" id="drop">
-      <div class="big">📷</div>
+      <div class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div><div>
       <b>Tomar foto del ticket</b>
-      <div class="help">La IA lee el TC, TR, fecha y total.</div>
+      <div class="help">La IA lee el TC, TR, fecha y total.</div></div>
       <input type="file" id="fileTicket" accept="image/*" capture="environment" hidden>
     </label>
     <div class="preview" id="preview" hidden><img id="previewImg" alt="Ticket"><div id="previewMsg" class="help"></div></div>
@@ -296,7 +345,7 @@ function init() {
   const auth = getAuth(app);
   const db = getFirestore(app);
 
-  let user = null, perfil = {}, config = {}, tickets = [], unsub = null;
+  let user = null, perfil = {}, config = {}, tickets = [], unsub = null, prevStatus = {};
 
   const userDoc = () => doc(db, "users", user.uid);
   const configDoc = () => doc(db, "users", user.uid, "private", "config");
@@ -338,6 +387,7 @@ function init() {
     document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
     ["tickets","perfil","ajustes"].forEach((t) => { $("#tab-" + t).hidden = t !== name; });
     $("#btnNew").hidden = name !== "tickets";
+    $("#topbar").classList.toggle("compact", name !== "tickets");
     window.scrollTo(0, 0);
   }
   document.querySelectorAll("nav.tabs button").forEach((b) => { b.onclick = () => setTab(b.dataset.tab); });
@@ -451,10 +501,12 @@ function init() {
     const mes = tickets.filter((t) => t.status === "facturado" && t.facturadoAt?.toDate?.() && t.facturadoAt.toDate().getMonth() === now.getMonth() && t.facturadoAt.toDate().getFullYear() === now.getFullYear())
       .reduce((s, t) => s + Number(t.total || 0), 0);
     $("#stPend").textContent = pend;
+    $("#stPendLbl").textContent = pend === 1 ? "ticket por facturar" : "tickets por facturar";
     $("#stMes").textContent = money(mes);
+    $("#stMesNombre").textContent = now.toLocaleDateString("es-MX", { month: "long" });
 
     if (!tickets.length) {
-      $("#list").innerHTML = `<div class="empty"><div class="big">🧾</div><b>Aún no hay tickets</b><div>Toca <b>＋ Ticket</b> y tómale foto a tu ticket de Walmart o Sam's.</div></div>`;
+      $("#list").innerHTML = `<div class="empty"><b>Aquí van tus tickets</b><div>Toca <b>Escanear ticket</b> y tómale foto a uno de Walmart, Sam's o Bodega Aurrera.</div></div>`;
       return;
     }
     $("#list").innerHTML = tickets.map((t) => {
@@ -463,24 +515,25 @@ function init() {
       const ghLink = t.runUrl || (config.repo ? `https://github.com/${config.repo}/actions` : "");
       const busy = ["en_cola","en_proceso"].includes(t.status);
       const tc = String(t.tc || "");
-      return `<div class="ticket">
-        <div class="t-head">
-          <div><div class="t-store">${esc(t.tienda || "Ticket")}</div>
-          <div class="t-meta">${esc(fmtFecha(t.fecha))} · TC …${esc(tc.slice(-6))} · TR ${esc(t.tr)}</div></div>
-          <div class="t-total">${money(t.total)}</div>
-        </div>
-        <span class="badge ${cls}">${esc(label)}</span>
+      const stamp = { pendiente:["PENDIENTE","st-idle"], en_cola:["EN COLA","st-info"], en_proceso:["FACTURANDO","st-info"], facturado:["FACTURADO","st-ok"], ya_facturado:["YA FACTURADO","st-ok"], rechazado:["RECHAZADO","st-bad"], error:["ERROR","st-bad"], revisar:["REVISAR","st-warn"] }[t.status] || [String(t.status || "").toUpperCase(), "st-idle"];
+      const nuevo = prevStatus[t.id] !== undefined && prevStatus[t.id] !== t.status;
+      return `<article class="ticket" aria-label="${esc(t.tienda || "Ticket")}, ${esc(label)}">
+        <div class="t-head"><div class="t-store">${esc(t.tienda || "Ticket")}</div><div class="t-total">${money(t.total)}</div></div>
+        <hr class="t-rule">
+        <dl class="t-meta"><dt>Fecha</dt><dd>${esc(fmtFecha(t.fecha))}</dd><dt>TC</dt><dd>${esc(tc.replace(/(\d{4})(?=\d)/g, "$1 "))}</dd><dt>TR</dt><dd>${esc(t.tr)}</dd></dl>
+        <span class="stamp ${stamp[1]}${nuevo ? " stamp-in" : ""}">${esc(stamp[0])}</span>
         ${t.mensaje && !["pendiente"].includes(t.status) ? `<div class="t-msg">${esc(t.mensaje)}</div>` : ""}
         ${h ? `<div class="t-hint">${esc(h)}</div>` : ""}
         ${stale(t) ? `<div class="t-hint">Lleva rato sin avanzar. Revisa en GitHub o vuelve a intentarlo.</div>` : ""}
         <div class="t-actions">
           ${FACTURABLE.has(t.status) || stale(t) ? `<button class="btn sm" data-act="facturar" data-id="${esc(t.id)}">${t.status === "pendiente" ? "Facturar" : "Reintentar"}</button>` : ""}
-          ${t.tieneArchivos ? `<button class="btn sm accent" data-act="archivos" data-id="${esc(t.id)}">Descargar PDF / XML</button>` : ""}
+          ${t.tieneArchivos ? `<button class="btn sm accent" data-act="archivos" data-id="${esc(t.id)}">Descargar PDF y XML</button>` : ""}
           ${ghLink && t.status !== "pendiente" ? `<a class="btn sm ghost" href="${esc(ghLink)}" target="_blank" rel="noopener">Ver en GitHub</a>` : ""}
           ${!busy || stale(t) ? `<button class="btn sm danger" data-act="borrar" data-id="${esc(t.id)}">Borrar</button>` : ""}
         </div>
-      </div>`;
+      </article>`;
     }).join("");
+    prevStatus = Object.fromEntries(tickets.map((t) => [t.id, t.status]));
     $("#list").querySelectorAll("[data-act]").forEach((b) => {
       b.onclick = () => {
         const t = tickets.find((x) => x.id === b.dataset.id);
